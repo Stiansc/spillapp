@@ -1,3 +1,5 @@
+import femmerball from './femmerball.js';
+
 const engines = new Map();
 
 export function registerEngine(gameId, engine) {
@@ -9,3 +11,5 @@ export function getEngine(gameId) {
   if (!e) throw new Error(`Ukjent spill: ${gameId}`);
   return e;
 }
+
+registerEngine('femmerball', femmerball);
