@@ -24,6 +24,9 @@ export function createStore(backend = globalThis.localStorage) {
       write('history', [...read('history', []), session]);
     },
     saveHistory: (list) => write('history', list),
+    deleteHistory(id) {
+      write('history', read('history', []).filter((s) => s.id !== id));
+    },
     getSettings: () => read('settings', {}),
     saveSettings: (obj) => write('settings', obj),
     exportAll() {

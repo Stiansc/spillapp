@@ -1,6 +1,6 @@
 import { h, overlay, toast } from '../dom.js';
 
-function standings(state) {
+export function standings(state) {
   const sides = state.sides;
   return h('div', {},
     h('h2', {}, 'Stilling'),

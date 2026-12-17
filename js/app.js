@@ -6,8 +6,9 @@ import * as play from './ui/play.js';
 import * as result from './ui/result.js';
 import * as stats from './ui/stats.js';
 import * as settings from './ui/settings.js';
+import * as history from './ui/history.js';
 
-const screens = { home, players, newgame, play, result, stats, settings };
+const screens = { home, players, newgame, play, result, stats, settings, history };
 const root = document.getElementById('app');
 const store = createStore();
 

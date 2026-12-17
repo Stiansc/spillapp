@@ -36,6 +36,7 @@ export function render(root, { store, go }) {
       ),
       h('div', { class: 'row home-links' },
         h('button', { class: 'btn', onclick: () => go('players') }, '👥 Spillere'),
+        h('button', { class: 'btn', onclick: () => go('history') }, '📜 Historikk'),
         h('button', { class: 'btn', onclick: () => go('stats') }, '📊 Statistikk'),
         h('button', { class: 'btn', onclick: () => go('settings') }, '⚙️ Innstillinger'),
       ),
