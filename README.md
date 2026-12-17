@@ -56,7 +56,7 @@ PC-en og iPaden har **hver sine data**. Bruk backup (under) for å flytte spille
 
 ## 4. Backup
 
-Alle spillere og all historikk ligger bare på iPaden. Ta backup innimellom: **Innstillinger → Eksporter backup**. Du får en fil du kan lagre i Filer eller iCloud. Med **Importer backup** henter du dataene tilbake, for eksempel på en ny iPad.
+Alle spillere og all historikk ligger bare på iPaden. Ta backup innimellom: **Innstillinger → Eksporter backup**. På iPaden åpnes del-menyen – velg **Arkiver i Filer** (iPad eller iCloud Drive), eller send den med AirDrop/e-post. På PC lastes filen ned. Med **Importer backup** henter du dataene tilbake, for eksempel på en ny iPad.
 
 ## 5. Oppdatere appen
 
