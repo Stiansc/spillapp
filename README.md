@@ -1,0 +1,54 @@
+# Spillapp
+
+Poengteller for dart og biljard på en iPad som henger på veggen.
+
+**Spill:** 501, 301, Cricket, Around the Clock, Femmerball, 8-ball, 9-ball, Snooker, Straight pool og Fri teller. Du kan spille individuelt eller på lag, trekke rekkefølge, angre, se statistikk og ta backup.
+
+Appen er en nettside som legges på Hjem-skjermen. Den virker uten nett etter første åpning. Alle data lagres bare på iPaden.
+
+---
+
+## 1. Legg appen ut på nett (én gang)
+
+Appen må ligge på en https-adresse for at iPaden skal kunne installere den. GitHub Pages er gratis.
+
+1. Lag en gratis konto på github.com.
+2. Trykk **New repository**. Gi det navnet `spillapp`, velg **Public** og trykk **Create repository**.
+3. Trykk **uploading an existing file** og dra inn **innholdet** i `Spillapp`-mappen: `index.html`, `manifest.webmanifest`, `sw.js` og mappene `css`, `js` og `icons`. `docs`, `tests` og `scripts` trengs ikke.
+4. Trykk **Commit changes**.
+5. Gå til **Settings → Pages**. Under *Branch* velger du `main` og `/ (root)`, og så trykker du **Save**.
+6. Etter et minutt eller to ligger appen på `https://<brukernavn>.github.io/spillapp/`.
+
+## 2. Installer på iPaden
+
+1. Åpne adressen i **Safari** på iPaden.
+2. Trykk **Del**-knappen (firkant med pil) og deretter **Legg til på Hjem-skjerm**.
+3. Start appen fra ikonet på Hjem-skjermen. Da kjører den i fullskjerm.
+
+## 3. Gjør iPaden klar for veggen
+
+- **Skjermen skal ikke slukke:** Innstillinger → Skjerm og lysstyrke → Automatisk lås → **Aldri**. Appen prøver også å holde skjermen våken mens et spill pågår (krever iPadOS 16.4 eller nyere).
+- **Lås iPaden til appen:** Innstillinger → Tilgjengelighet → **Begrenset tilgang** → på, og velg en kode. Åpne Spillapp og **trippelklikk på side- eller toppknappen** for å starte. Trippelklikk og tast inn koden for å avslutte.
+- Hold iPaden i laderen. Appen er laget for liggende skjerm.
+
+## 4. Backup
+
+Alle spillere og all historikk ligger bare på iPaden. Ta backup innimellom: **Innstillinger → Eksporter backup**. Du får en fil du kan lagre i Filer eller iCloud. Med **Importer backup** henter du dataene tilbake, for eksempel på en ny iPad.
+
+## 5. Oppdatere appen
+
+1. Endre filene og **øk versjonsnummeret** øverst i `sw.js` (`spillapp-v1` → `spillapp-v2`).
+2. Last opp de endrede filene til GitHub på samme måte som før.
+3. På iPaden lukker du appen og åpner den igjen **to ganger**. Den første gangen hentes den nye versjonen, og den andre gangen brukes den.
+
+---
+
+## For utvikling (PC)
+
+Krever Node 20 eller nyere. Det trengs ingen andre pakker.
+
+```powershell
+npm test          # kjører testene for spillreglene
+npm run serve     # starter appen på http://localhost:8080
+node scripts/make-icons.mjs   # lager ikonene på nytt
+```
