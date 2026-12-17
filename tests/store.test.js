@@ -10,6 +10,14 @@ test('players round-trip', () => {
   assert.deepEqual(s.getPlayers(), p);
 });
 
+test('saveHistory replaces the history list', () => {
+  const s = createStore(memoryBackend());
+  s.addHistory({ id: 'g1' });
+  s.addHistory({ id: 'g2' });
+  s.saveHistory(s.getHistory().slice(0, -1));
+  assert.deepEqual(s.getHistory(), [{ id: 'g1' }]);
+});
+
 test('getActive returns null when empty', () => {
   assert.equal(createStore(memoryBackend()).getActive(), null);
 });
