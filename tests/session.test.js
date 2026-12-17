@@ -28,6 +28,15 @@ test('addAction is ignored when game is over', () => {
   assert.equal(s.actions.length, 1);
 });
 
+test('ignored action is not recorded', () => {
+  let s = createSession('stub', { limit: 5 }, sides);
+  s = addAction(s, { type: 'inc' });
+  const before = s;
+  s = addAction(s, { type: 'nonsense' });
+  assert.equal(s, before);
+  assert.equal(s.actions.length, 1);
+});
+
 test('undo removes last action', () => {
   let s = createSession('stub', { limit: 5 }, sides);
   s = addAction(s, { type: 'inc' });

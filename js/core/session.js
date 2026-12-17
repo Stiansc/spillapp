@@ -21,7 +21,12 @@ export function sessionResult(session) {
 }
 
 export function addAction(session, action) {
-  if (isSessionOver(session)) return session;
+  const e = getEngine(session.gameId);
+  const state = currentState(session);
+  if (e.isOver(state)) return session;
+  // Engines return the same state object for actions they ignore; don't record those,
+  // otherwise the next undo would appear to do nothing.
+  if (e.apply(state, action) === state) return session;
   return { ...session, actions: [...session.actions, action] };
 }
 

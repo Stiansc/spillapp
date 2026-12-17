@@ -96,6 +96,13 @@ test('checkout(40) -> D20', () => assert.deepEqual(checkout(40, true), ['D20']))
 test('checkout(169) -> null', () => assert.equal(checkout(169, true), null));
 test('checkout(3, single out) is one dart', () => assert.deepEqual(checkout(3, false), ['S3']));
 
+test('checkout respects darts left', () => {
+  assert.deepEqual(checkout(100, true, 2), ['T20', 'D20']);
+  assert.equal(checkout(100, true, 1), null);
+  assert.deepEqual(checkout(40, true, 1), ['D20']);
+  assert.equal(checkout(170, true, 2), null);
+});
+
 test('stats average: visits of 60 and 100', () => {
   let s = run([d(20), d(20), d(20)]);
   s = x501.apply(s, { type: 'total', points: 0 }); // B

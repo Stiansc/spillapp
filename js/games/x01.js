@@ -89,16 +89,18 @@ const finishers = (doubleOut) => {
   return doubleOut ? doubles : [...doubles, ...singles, ...trebles];
 };
 
-export function checkout(remaining, doubleOut = true) {
-  if (!Number.isInteger(remaining) || remaining < 1 || remaining > 170) return null;
+export function checkout(remaining, doubleOut = true, dartsLeft = 3) {
+  if (!Number.isInteger(remaining) || remaining < 1 || remaining > 170 || dartsLeft < 1) return null;
   const fin = finishers(doubleOut);
   const last = (r) => fin.find((x) => x.v === r);
   const one = last(remaining);
   if (one) return [one.label];
+  if (dartsLeft < 2) return null;
   for (const a of BY_VALUE) {
     const l = last(remaining - a.v);
     if (l) return [a.label, l.label];
   }
+  if (dartsLeft < 3) return null;
   for (const a of BY_VALUE) {
     for (const b of BY_VALUE) {
       const l = last(remaining - a.v - b.v);

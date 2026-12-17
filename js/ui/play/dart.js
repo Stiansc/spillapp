@@ -1,4 +1,4 @@
-import { h, numberPad } from '../dom.js';
+import { h, numberPad, toast } from '../dom.js';
 import { current } from '../../games/turns.js';
 import { checkout } from '../../games/x01.js';
 import { CRICKET_NUMBERS } from '../../games/cricket.js';
@@ -43,7 +43,7 @@ function scoreboard(info, state) {
     let big; let sub = null;
     if (info.kind === 'x01') {
       big = state.scores[s.id];
-      const co = active ? checkout(big, state.doubleOut) : null;
+      const co = active ? checkout(big, state.doubleOut, 3 - state.visit.darts.length) : null;
       sub = h('div', { class: 'sub' },
         `Snitt ${avg(state, s.players.map((p) => p.id))}`,
         co ? h('span', { class: 'checkout' }, ` · ${co.join(' ')}`) : null);
@@ -79,7 +79,9 @@ export function render(main, { session, state, act, info }) {
           class: 'btn key', disabled: darts.length > 0,
           onclick: async () => {
             const v = await numberPad('Sum for runden');
-            if (v != null) act({ type: 'total', points: v });
+            if (v == null) return;
+            if (v > 180) toast('Ugyldig sum (maks 180)');
+            else act({ type: 'total', points: v });
           },
         }, 'Skriv sum') : null,
       ),
