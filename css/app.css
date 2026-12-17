@@ -180,6 +180,34 @@ h2 { font-size: 26px; margin: 12px 0; }
   box-shadow: 0 10px 40px #000;
 }
 
+/* PC: mouse and keyboard */
+.kbd-hint { display: none; color: var(--muted); font-size: 18px; text-align: center; }
+.kbd-buf { color: var(--accent); font-weight: 800; font-size: 26px; margin-right: 12px; }
+@media (hover: hover) and (pointer: fine) {
+  .kbd-hint { display: block; }
+  .btn:hover:not(:disabled), .tile:hover, .chip:hover, .player-row:hover { filter: brightness(1.25); }
+  .text-input { -webkit-user-select: text; user-select: text; }
+}
+
+/* Narrow windows (e.g. half a PC screen): stack instead of side by side */
+@media (max-width: 1100px) {
+  .play-x01, .play-cricket, .play-atc { flex-direction: column; }
+  .keypad-area { width: 100%; }
+  .scoreboard { flex: none; overflow: visible; padding: 4px; }
+  .side-score { font-size: 72px; }
+}
+@media (max-width: 800px) {
+  .split { grid-template-columns: 1fr; }
+  .columns { grid-auto-flow: row; grid-template-columns: 1fr; }
+  .col .total { font-size: 80px; }
+  .dialog, .dialog.wide { min-width: 0; width: 92vw; }
+}
+@media (min-width: 1600px) {
+  body { font-size: 28px; }
+  .col .total, .side-score { font-size: 140px; }
+  .keypad-area { width: 680px; }
+}
+
 /* Result & stats */
 .result { padding: 24px; display: flex; flex-direction: column; gap: 24px; align-items: center; }
 .winner { font-size: 64px; font-weight: 800; text-align: center; }

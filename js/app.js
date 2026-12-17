@@ -30,6 +30,7 @@ let currentScreen = 'home';
 export function go(screen, params = {}) {
   currentScreen = screen;
   document.querySelectorAll('.overlay, .toast').forEach((o) => o.remove());
+  document.onkeydown = null;
   root.replaceChildren();
   root.className = `screen-${screen}`;
   screens[screen].render(root, { store, go, params });

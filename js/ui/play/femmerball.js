@@ -24,6 +24,16 @@ export function extraButtons({ state }) {
   return h('button', { class: 'btn', onclick: () => overlay(standings(state)) }, 'Se stilling');
 }
 
+// Keyboard (PC): 1/2/3 = ball i hull for column 1–3, Q/W/E = feil.
+export function onKey(e, { state, act }) {
+  const k = e.key.toLowerCase();
+  let i = ['1', '2', '3'].indexOf(k);
+  if (i >= 0 && state.sides[i]) { act({ type: 'pot', sideId: state.sides[i].id }); return true; }
+  i = ['q', 'w', 'e'].indexOf(k);
+  if (i >= 0 && state.sides[i]) { act({ type: 'foul', sideId: state.sides[i].id }); return true; }
+  return false;
+}
+
 export function render(main, { state, prevState, act }) {
   if (prevState && state.rounds.length > prevState.rounds.length) {
     const r = state.rounds[state.rounds.length - 1];
@@ -47,5 +57,6 @@ export function render(main, { state, prevState, act }) {
         h('div', { class: 'muted' }, `Feil: ${state.fouls[s.id]}`),
       );
     })),
+    h('div', { class: 'kbd-hint' }, 'Tastatur: 1 / 2 / 3 = ball i hull · Q / W / E = feil · ⌫ = angre'),
   );
 }

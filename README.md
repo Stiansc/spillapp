@@ -31,6 +31,29 @@ Appen må ligge på en https-adresse for at iPaden skal kunne installere den. Gi
 - **Lås iPaden til appen:** Innstillinger → Tilgjengelighet → **Begrenset tilgang** → på, og velg en kode. Åpne Spillapp og **trippelklikk på side- eller toppknappen** for å starte. Trippelklikk og tast inn koden for å avslutte.
 - Hold iPaden i laderen. Appen er laget for liggende skjerm.
 
+## PC-versjon (Windows eller Mac)
+
+Det er samme app. Åpne **https://stiansc.github.io/spillapp/** i Edge eller Chrome.
+
+**Installer som eget program:**
+- **Edge:** ⋯-menyen → **Apper** → **Installer dette nettstedet som en app**.
+- **Chrome:** trykk installer-ikonet til høyre i adressefeltet (skjerm med pil), eller ⋮ → **Caste, lagre og dele** → **Installer side som app**.
+
+Appen får da egen snarvei på Start-menyen og skrivebordet, åpnes i eget vindu og virker uten nett. **F11** gir fullskjerm.
+
+**Tastatursnarveier:**
+
+| Spill | Taster |
+|---|---|
+| Dart (501/301/Cricket/Around the Clock) | **S / D / T** velger single/double/triple, så **tall + Enter** (f.eks. `T` `2` `0` `Enter` = T20). **B** = bull, **M** = bom, **Esc** = nullstill |
+| Femmerball | **1 / 2 / 3** = ball i hull for spiller 1–3, **Q / W / E** = feil |
+| 8-ball / 9-ball | **1, 2, …** = +1 frame for spiller 1, 2, … |
+| Alle spill | **⌫ Backspace** eller **Ctrl+Z** = angre |
+
+Du kan også bruke musen akkurat som på iPaden. Vinduet tilpasser seg både stor skjerm og halv skjerm.
+
+PC-en og iPaden har **hver sine data**. Bruk backup (under) for å flytte spillere og historikk mellom dem.
+
 ## 4. Backup
 
 Alle spillere og all historikk ligger bare på iPaden. Ta backup innimellom: **Innstillinger → Eksporter backup**. Du får en fil du kan lagre i Filer eller iCloud. Med **Importer backup** henter du dataene tilbake, for eksempel på en ny iPad.

@@ -1,10 +1,10 @@
 // Bump VERSION whenever app files change so iPads pick up the new version.
-const VERSION = 'spillapp-v1';
+const VERSION = 'spillapp-v2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'js/app.js',
-  'js/core/store.js', 'js/core/players.js', 'js/core/sides.js', 'js/core/session.js', 'js/core/stats.js',
+  'js/core/store.js', 'js/core/players.js', 'js/core/sides.js', 'js/core/session.js', 'js/core/stats.js', 'js/core/keyinput.js',
   'js/games/index.js', 'js/games/rank.js', 'js/games/turns.js', 'js/games/femmerball.js', 'js/games/x01.js',
   'js/games/cricket.js', 'js/games/atc.js', 'js/games/frames.js', 'js/games/counter.js',
   'js/ui/dom.js', 'js/ui/home.js', 'js/ui/players.js', 'js/ui/newgame.js', 'js/ui/play.js',

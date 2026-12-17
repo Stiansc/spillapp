@@ -14,6 +14,27 @@ export function render(root, { store, go }) {
   const info = gameInfo(session.gameId);
   const view = VIEWS[info.kind];
   let prevState = null;
+  view.reset?.();
+
+  function doUndo() {
+    prevState = null;
+    session = undo(session);
+    store.saveActive(session);
+    draw();
+  }
+
+  // Keyboard shortcuts (PC). app.js clears document.onkeydown on every screen change.
+  document.onkeydown = (e) => {
+    if (document.querySelector('.overlay') || e.altKey || e.metaKey) return;
+    if (e.ctrlKey) {
+      if (e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
+      return;
+    }
+    const main = root.querySelector('.play');
+    const r = view.onKey?.(e, { session, state: currentState(session), act, main });
+    if (r === 'undo' || (!r && e.key === 'Backspace')) { e.preventDefault(); doUndo(); return; }
+    if (r) e.preventDefault();
+  };
 
   function finish() {
     const done = { ...session, finishedAt: new Date().toISOString() };
@@ -41,7 +62,7 @@ export function render(root, { store, go }) {
           view.extraButtons?.({ session, state, act }) ?? null,
           h('button', {
             class: 'btn', disabled: session.actions.length === 0,
-            onclick: () => { prevState = null; session = undo(session); store.saveActive(session); draw(); },
+            onclick: doUndo,
           }, '↶ Angre'),
           h('button', {
             class: 'btn ghost',

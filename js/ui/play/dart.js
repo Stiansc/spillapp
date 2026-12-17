@@ -2,8 +2,30 @@ import { h, numberPad, toast } from '../dom.js';
 import { current } from '../../games/turns.js';
 import { checkout } from '../../games/x01.js';
 import { CRICKET_NUMBERS } from '../../games/cricket.js';
+import { dartKey } from '../../core/keyinput.js';
 
-let mult = 1; // S/D/T toggle, resets after each dart
+// S/D/T toggle (mult) and typed number (buf); shared by mouse and keyboard, resets after each dart.
+let kb = { buf: '', mult: 1 };
+
+export function reset() {
+  kb = { buf: '', mult: 1 };
+}
+
+function showKb(main) {
+  main.querySelectorAll('.mult .btn').forEach((b, i) => b.classList.toggle('primary', i + 1 === kb.mult));
+  const el = main.querySelector('.kbd-buf');
+  if (el) el.textContent = kb.buf ? `${'SDT'[kb.mult - 1]}${kb.buf}` : '';
+}
+
+export function onKey(e, { act, main }) {
+  const r = dartKey(kb, e.key);
+  kb = r.state;
+  if (r.undo) return 'undo';
+  if (r.invalid) toast('Ugyldig kast');
+  if (r.action) act(r.action);
+  else showKb(main);
+  return true;
+}
 
 const label = (a) =>
   a.segment === 0 ? 'MISS' : a.segment === 25 ? (a.mult === 2 ? 'BULL' : '25') : `${'SDT'[a.mult - 1]}${a.segment}`;
@@ -60,8 +82,9 @@ function scoreboard(info, state) {
 
 export function render(main, { session, state, act, info }) {
   const darts = dartsInVisit(info, session, state);
-  const throwDart = (segment, m) => { mult = 1; act({ type: 'dart', segment, mult: m }); };
-  const rerenderMult = (m) => { mult = m; main.querySelectorAll('.mult .btn').forEach((b, i) => b.classList.toggle('primary', i + 1 === m)); };
+  const mult = kb.mult;
+  const throwDart = (segment, m) => { reset(); act({ type: 'dart', segment, mult: m }); };
+  const rerenderMult = (m) => { kb = { ...kb, mult: m }; showKb(main); };
 
   main.append(
     h('div', { class: 'scoreboard' }, scoreboard(info, state)),
@@ -70,7 +93,7 @@ export function render(main, { session, state, act, info }) {
       h('div', { class: 'mult segmented' }, ['Single', 'Double', 'Triple'].map((t, i) =>
         h('button', { class: `btn ${mult === i + 1 ? 'primary' : ''}`, onclick: () => rerenderMult(i + 1) }, t))),
       h('div', { class: 'keys' },
-        Array.from({ length: 20 }, (_, i) => h('button', { class: 'btn key', onclick: () => throwDart(i + 1, mult) }, String(i + 1)))),
+        Array.from({ length: 20 }, (_, i) => h('button', { class: 'btn key', onclick: () => throwDart(i + 1, kb.mult) }, String(i + 1)))),
       h('div', { class: 'keys-row' },
         h('button', { class: 'btn key', onclick: () => throwDart(25, 1) }, '25'),
         h('button', { class: 'btn key', onclick: () => throwDart(25, 2) }, 'BULL'),
@@ -85,6 +108,10 @@ export function render(main, { session, state, act, info }) {
           },
         }, 'Skriv sum') : null,
       ),
+      h('div', { class: 'kbd-hint' },
+        h('span', { class: 'kbd-buf' }),
+        'Tastatur: S/D/T + tall + Enter · B = bull · M = bom · ⌫ = angre'),
     ),
   );
+  showKb(main);
 }
