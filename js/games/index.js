@@ -13,3 +13,6 @@ export function getEngine(gameId) {
 }
 
 registerEngine('femmerball', femmerball);
+import { x501, x301 } from './x01.js';
+registerEngine('501', x501);
+registerEngine('301', x301);
