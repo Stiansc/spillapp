@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarize } from '../js/core/stats.js';
+import { summarize, summarizeTeams } from '../js/core/stats.js';
 import { createSession, addAction } from '../js/core/session.js';
 import { createStore } from '../js/core/store.js';
 import { makeSides } from '../js/core/sides.js';
@@ -60,4 +60,32 @@ test('import rejects invalid file and keeps data', () => {
   assert.throws(() => s.importAll('ikke json'), { message: 'Ugyldig backup-fil' });
   assert.throws(() => s.importAll(JSON.stringify({ app: 'annet' })), { message: 'Ugyldig backup-fil' });
   assert.deepEqual(s.getPlayers(), [P[0]]);
+});
+
+test('summarizeTeams: same pair counts as one team regardless of order', () => {
+  const g1 = play('8ball', { raceTo: 1 }, makeSides('teams', P, [['a', 'b'], ['c', 'd']]), [{ type: 'frame', sideId: 's1' }]);
+  const g2 = play('8ball', { raceTo: 1 }, makeSides('teams', P, [['d', 'c'], ['b', 'a']]), [{ type: 'frame', sideId: 's1' }]);
+  const t = summarizeTeams([g1, g2]);
+  assert.equal(t.length, 2);
+  const ab = t.find((x) => x.name === 'Kari & Ola');
+  const cd = t.find((x) => x.name === 'Liv & Per');
+  assert.deepEqual([ab.games, ab.wins, ab.draws], [2, 1, 0]);
+  assert.deepEqual([cd.games, cd.wins, cd.draws], [2, 1, 0]);
+  assert.deepEqual(ab.byGame['8ball'], { games: 2, wins: 1, draws: 0 });
+});
+
+test('summarizeTeams: ignores individual games, sorted by wins', () => {
+  const solo = play('8ball', { raceTo: 1 }, makeSides('individual', P.slice(0, 2)), [{ type: 'frame', sideId: 's1' }]);
+  const g = play('8ball', { raceTo: 1 }, makeSides('teams', P, [['a', 'b'], ['c', 'd']]), [{ type: 'frame', sideId: 's2' }]);
+  const t = summarizeTeams([solo, g]);
+  assert.deepEqual(t.map((x) => x.name), ['Liv & Per', 'Kari & Ola']);
+});
+
+test('summarizeTeams: dart average for the team', () => {
+  const g = play('501', {}, makeSides('teams', P, [['a', 'b'], ['c', 'd']]), [
+    { type: 'total', points: 60 }, { type: 'total', points: 20 }, { type: 'total', points: 100 },
+  ]);
+  const t = summarizeTeams([g]);
+  assert.equal(t.find((x) => x.name === 'Kari & Ola').dartAvg, 80);
+  assert.equal(t.find((x) => x.name === 'Liv & Per').dartAvg, 20);
 });

@@ -44,3 +44,40 @@ export function summarize(history) {
   }
   return out;
 }
+
+// Stats per team (sides with 2+ players). The same players form the same team,
+// whatever their order or which side they played on.
+export function summarizeTeams(history) {
+  const teams = new Map();
+  for (const session of history) {
+    if (!session.sides?.some((s) => s.players.length > 1)) continue;
+    let result;
+    let state;
+    try {
+      state = currentState(session);
+      result = sessionResult(session);
+    } catch {
+      continue;
+    }
+    const placeOf = Object.fromEntries(result.places.map((p) => [p.sideId, p.place]));
+    for (const side of session.sides) {
+      if (side.players.length < 2) continue;
+      const members = [...side.players].sort((a, b) => a.name.localeCompare(b.name, 'nb'));
+      const key = members.map((p) => p.id).sort().join('+');
+      const t = teams.get(key) ?? { key, name: '', ...empty(), byGame: {}, points: 0, visits: 0, dartAvg: null };
+      t.name = members.map((p) => p.name).join(' & ');
+      const g = (t.byGame[session.gameId] ??= empty());
+      t.games++; g.games++;
+      if (placeOf[side.id] === 1 && !result.draw) { t.wins++; g.wins++; }
+      if (placeOf[side.id] === 1 && result.draw) { t.draws++; g.draws++; }
+      for (const p of side.players) {
+        const st = state?.stats?.[p.id];
+        if (st) { t.points += st.points; t.visits += st.visits; }
+      }
+      teams.set(key, t);
+    }
+  }
+  return [...teams.values()]
+    .map(({ points, visits, ...t }) => ({ ...t, dartAvg: visits ? Math.round((points / visits) * 10) / 10 : null }))
+    .sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name, 'nb'));
+}
