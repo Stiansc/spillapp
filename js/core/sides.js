@@ -29,3 +29,24 @@ export function shuffle(array, rng = Math.random) {
   }
   return a;
 }
+
+// Teams are kept as arrays of player ids, in throwing order: [[lag 1 …], [lag 2 …]].
+// Tapping a player cycles: not playing -> lag 1 -> lag 2 -> not playing (added at the end of a team).
+export function cycleTeam(teams, playerId) {
+  const at = teams.findIndex((t) => t.includes(playerId));
+  const next = teams.map((t) => t.filter((id) => id !== playerId));
+  if (at === -1) next[0] = [...next[0], playerId];
+  else if (at === 0) next[1] = [...next[1], playerId];
+  return next;
+}
+
+// Draws both the order of the teams and the throwing order inside each team.
+export function shuffleTeams(teams, rng = Math.random) {
+  return shuffle(teams.map((t) => shuffle(t, rng)), rng);
+}
+
+export function moveInList(list, from, to) {
+  const a = [...list];
+  a.splice(to, 0, a.splice(from, 1)[0]);
+  return a;
+}

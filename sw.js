@@ -1,5 +1,5 @@
 // Bump VERSION whenever app files change so iPads pick up the new version.
-const VERSION = 'spillapp-v3';
+const VERSION = 'spillapp-v4';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',

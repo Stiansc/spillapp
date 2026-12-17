@@ -1,6 +1,6 @@
 import { h, topbar } from './dom.js';
 import { CATALOGUE, gameInfo } from '../games/index.js';
-import { makeSides, shuffle } from '../core/sides.js';
+import { makeSides, shuffle, cycleTeam, shuffleTeams, moveInList } from '../core/sides.js';
 import { createSession } from '../core/session.js';
 
 const CATEGORY_NAMES = { dart: 'Dart', biljard: 'Biljard', annet: 'Fri teller' };
@@ -12,8 +12,7 @@ export function render(root, { store, go, params }) {
     gameId: params.gameId ?? (games.length === 1 ? games[0].id : null),
     mode: 'individual',
     selected: [], // individual: player ids in play order
-    team: {}, // teams: playerId -> 1 | 2
-    teamOrder: [1, 2],
+    teams: [[], []], // teams: player ids in throwing order; team 1 starts
     config: {},
     drawing: false,
   };
@@ -22,23 +21,18 @@ export function render(root, { store, go, params }) {
   const players = () => store.getPlayers();
   const byId = () => new Map(players().map((p) => [p.id, p]));
 
-  function teamIds(n) {
-    return players().filter((p) => st.team[p.id] === n).map((p) => p.id);
-  }
+  const isDart = () => gameInfo(st.gameId)?.category === 'dart';
 
   function sides() {
     const map = byId();
-    if (st.mode === 'teams') {
-      return makeSides('teams', players(), st.teamOrder.map((n) => teamIds(n)));
-    }
+    if (st.mode === 'teams') return makeSides('teams', players(), st.teams);
     return makeSides('individual', st.selected.map((id) => map.get(id)).filter(Boolean));
   }
 
   function problem() {
     const info = gameInfo(st.gameId);
     if (st.mode === 'teams') {
-      const a = teamIds(1).length;
-      const b = teamIds(2).length;
+      const [a, b] = sides().map((s) => s.players.length);
       if (a < 1 || b < 1) return 'Begge lag må ha minst én spiller';
       if (a > 4 || b > 4) return 'Maks 4 spillere per lag';
       return null;
@@ -72,8 +66,12 @@ export function render(root, { store, go, params }) {
           }, '+ Ny spiller'),
         ),
         h('div', { class: 'panel' },
-          h('h2', {}, 'Rekkefølge'),
-          orderList(),
+          h('h2', {}, st.mode === 'teams' ? 'Lagrekkefølge' : 'Rekkefølge'),
+          orderList(sides().map((s) => ({ name: s.name, color: s.color })), (from, to) => {
+            if (st.mode === 'teams') st.teams = moveInList(st.teams, from, to);
+            else st.selected = moveInList(st.selected, from, to);
+          }),
+          teamThrowOrder(),
           h('div', { class: 'row' },
             h('button', { class: 'btn', disabled: sides().length < 2 || st.drawing, onclick: drawOrder }, '🎲 Trekk rekkefølge'),
           ),
@@ -126,8 +124,11 @@ export function render(root, { store, go, params }) {
       let cls = '';
       let tag = '';
       if (st.mode === 'teams') {
-        const t = st.team[p.id];
-        if (t) { cls = `team${t}`; tag = `Lag ${t}`; }
+        const t = st.teams.findIndex((x) => x.includes(p.id));
+        if (t >= 0) {
+          cls = `team${t + 1}`;
+          tag = isDart() ? `Lag ${t + 1} · ${st.teams[t].indexOf(p.id) + 1}` : `Lag ${t + 1}`;
+        }
       } else if (st.selected.includes(p.id)) {
         cls = 'selected';
         tag = String(st.selected.indexOf(p.id) + 1);
@@ -136,8 +137,7 @@ export function render(root, { store, go, params }) {
         class: `chip ${cls}`, style: { borderColor: p.color },
         onclick: () => {
           if (st.mode === 'teams') {
-            const t = st.team[p.id];
-            st.team[p.id] = t === 1 ? 2 : t === 2 ? undefined : 1;
+            st.teams = cycleTeam(st.teams, p.id);
           } else if (st.selected.includes(p.id)) {
             st.selected = st.selected.filter((x) => x !== p.id);
           } else {
@@ -149,28 +149,31 @@ export function render(root, { store, go, params }) {
     }));
   }
 
-  function orderList() {
-    const list = sides();
-    const ul = h('ol', { class: 'order' }, list.map((s, i) => h('li', {
+  // items: [{ name, color }]; onMove(from, to) updates st before the redraw.
+  function orderList(items, onMove) {
+    const ul = h('ol', { class: 'order' }, items.map((s, i) => h('li', {
       class: 'order-row', style: { borderLeftColor: s.color }, 'data-index': String(i),
     }, h('span', { class: 'grip' }, '☰'), s.name)));
-    enableDrag(ul);
+    enableDrag(ul, onMove);
     return ul;
   }
 
-  function moveItem(from, to) {
-    if (st.mode === 'teams') {
-      const a = [...st.teamOrder];
-      a.splice(to, 0, a.splice(from, 1)[0]);
-      st.teamOrder = a;
-    } else {
-      const a = [...st.selected];
-      a.splice(to, 0, a.splice(from, 1)[0]);
-      st.selected = a;
-    }
+  // Dart in teams: the order the players on each team throw in.
+  function teamThrowOrder() {
+    if (st.mode !== 'teams' || !isDart()) return null;
+    const map = byId();
+    return st.teams.map((ids, ti) => {
+      const members = ids.map((id) => map.get(id)).filter(Boolean);
+      if (members.length < 2) return null;
+      return h('div', { class: 'team-order' },
+        h('h3', {}, `Kasterekkefølge lag ${ti + 1}`),
+        orderList(members.map((p) => ({ name: p.name, color: p.color })), (from, to) => {
+          st.teams = st.teams.map((t, i) => (i === ti ? moveInList(t, from, to) : t));
+        }));
+    });
   }
 
-  function enableDrag(ul) {
+  function enableDrag(ul, onMove) {
     ul.addEventListener('pointerdown', (e) => {
       const row = e.target.closest('.order-row');
       if (!row || st.drawing) return;
@@ -193,7 +196,7 @@ export function render(root, { store, go, params }) {
         row.removeEventListener('pointermove', move);
         row.removeEventListener('pointerup', up);
         row.removeEventListener('pointercancel', up);
-        if (to !== from) moveItem(from, to);
+        if (to !== from) onMove(from, to);
         draw();
       };
       row.addEventListener('pointermove', move);
@@ -204,20 +207,22 @@ export function render(root, { store, go, params }) {
 
   function drawOrder() {
     st.drawing = true;
-    const final = st.mode === 'teams' ? shuffle(st.teamOrder) : shuffle(st.selected);
+    const teams = st.mode === 'teams';
+    const final = teams ? shuffleTeams(st.teams) : shuffle(st.selected);
     let ticks = 0;
     const timer = setInterval(() => {
+      if (root.className !== 'screen-newgame') { clearInterval(timer); return; } // user left the screen
       ticks++;
-      if (st.mode === 'teams') st.teamOrder = shuffle(st.teamOrder);
+      if (teams) st.teams = shuffleTeams(st.teams);
       else st.selected = shuffle(st.selected);
       if (ticks >= 12) {
         clearInterval(timer);
-        if (st.mode === 'teams') st.teamOrder = final;
+        if (teams) st.teams = final;
         else st.selected = final;
         st.drawing = false;
       }
       draw();
-      if (!st.drawing) root.querySelector('.order')?.classList.add('drawn');
+      if (!st.drawing) root.querySelectorAll('.order').forEach((o) => o.classList.add('drawn'));
     }, 85);
   }
 
