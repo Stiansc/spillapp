@@ -84,6 +84,12 @@ export function numberPad(title, { allowNegative = false } = {}) {
   });
 }
 
+// Team members in their set order, e.g. "1. Ola → 2. Per". Nothing for a single player.
+export function memberOrder(side) {
+  if (!side.players || side.players.length < 2) return null;
+  return h('div', { class: 'members' }, side.players.map((p, i) => `${i + 1}. ${p.name}`).join(' → '));
+}
+
 export function toast(text, ms = 2000) {
   document.querySelectorAll('.toast').forEach((x) => x.remove());
   const t = h('div', { class: 'toast' }, text);

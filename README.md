@@ -2,7 +2,7 @@
 
 Poengteller for dart og biljard på en iPad som henger på veggen.
 
-**Spill:** 501, 301, Cricket, Around the Clock, Femmerball, 8-ball, 9-ball, Snooker, Straight pool og Fri teller. Du kan spille individuelt eller på lag, trekke rekkefølge (i dart også kasterekkefølgen innen hvert lag), angre, se statistikk og ta backup.
+**Spill:** 501, 301, Cricket, Around the Clock, Femmerball, 8-ball, 9-ball, Snooker, Straight pool og Fri teller. Du kan spille individuelt eller på lag, trekke rekkefølge (også rekkefølgen innen hvert lag, i både dart og biljard), angre, se statistikk og ta backup.
 
 Appen er en nettside som legges på Hjem-skjermen. Den virker uten nett etter første åpning. Alle data lagres bare på iPaden.
 

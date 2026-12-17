@@ -242,3 +242,4 @@ tr.clickable { cursor: pointer; }
 tr.clickable:active td { background: var(--panel-2); }
 @media (max-width: 800px) { .history-list { max-height: none; } }
 .history-detail > h2:first-child { font-size: 36px; margin: 0; }
+.members { color: var(--muted); font-size: 22px; font-weight: 600; margin-top: -6px; }

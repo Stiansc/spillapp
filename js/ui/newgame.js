@@ -127,7 +127,7 @@ export function render(root, { store, go, params }) {
         const t = st.teams.findIndex((x) => x.includes(p.id));
         if (t >= 0) {
           cls = `team${t + 1}`;
-          tag = isDart() ? `Lag ${t + 1} · ${st.teams[t].indexOf(p.id) + 1}` : `Lag ${t + 1}`;
+          tag = `Lag ${t + 1} · ${st.teams[t].indexOf(p.id) + 1}`;
         }
       } else if (st.selected.includes(p.id)) {
         cls = 'selected';
@@ -158,15 +158,15 @@ export function render(root, { store, go, params }) {
     return ul;
   }
 
-  // Dart in teams: the order the players on each team throw in.
+  // Teams: the order the players on each team throw (dart) or shoot (biljard) in.
   function teamThrowOrder() {
-    if (st.mode !== 'teams' || !isDart()) return null;
+    if (st.mode !== 'teams') return null;
     const map = byId();
     return st.teams.map((ids, ti) => {
       const members = ids.map((id) => map.get(id)).filter(Boolean);
       if (members.length < 2) return null;
       return h('div', { class: 'team-order' },
-        h('h3', {}, `Kasterekkefølge lag ${ti + 1}`),
+        h('h3', {}, `${isDart() ? 'Kasterekkefølge' : 'Skyterekkefølge'} lag ${ti + 1}`),
         orderList(members.map((p) => ({ name: p.name, color: p.color })), (from, to) => {
           st.teams = st.teams.map((t, i) => (i === ti ? moveInList(t, from, to) : t));
         }));

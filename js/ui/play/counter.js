@@ -1,4 +1,4 @@
-import { h, confirmDialog, numberPad } from '../dom.js';
+import { h, confirmDialog, numberPad, memberOrder } from '../dom.js';
 
 export function extraButtons({ act }) {
   return h('button', {
@@ -37,6 +37,7 @@ export function render(main, { state, act, info }) {
   main.append(
     h('div', { class: `columns n${state.sides.length}` }, state.sides.map((s) => h('div', { class: 'col', style: { borderTopColor: s.color } },
       h('div', { class: 'name', style: { color: s.color } }, s.name),
+      memberOrder(s),
       h('div', { class: 'total' }, String(state.scores[s.id])),
       buttons(s),
     ))),

@@ -1,4 +1,4 @@
-import { h } from '../dom.js';
+import { h, memberOrder } from '../dom.js';
 
 // Keyboard (PC): 1–8 = +1 frame for that column.
 export function onKey(e, { state, act }) {
@@ -12,6 +12,7 @@ export function render(main, { state, act }) {
     h('div', { class: 'round-label' }, `Først til ${state.raceTo}`),
     h('div', { class: 'columns' }, state.sides.map((s) => h('div', { class: 'col', style: { borderTopColor: s.color } },
       h('div', { class: 'name', style: { color: s.color } }, s.name),
+      memberOrder(s),
       h('div', { class: 'total' }, String(state.scores[s.id])),
       h('button', { class: 'btn primary huge', onclick: () => act({ type: 'frame', sideId: s.id }) }, '+1 frame'),
     ))),
